@@ -96,6 +96,10 @@
     <Compile Include="WidgetPage.xaml.cs">
       <DependentUpon>WidgetPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="SettingsPage.xaml.cs">
+      <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="WidgetRuntime.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <!-- IntervalTimer.Core compiled from source (a ProjectReference to the modern-SDK-built
          netstandard2.0 lib drags incompatible facades into the package). -->
@@ -122,6 +126,27 @@
     </Compile>
     <Compile Include="..\IntervalTimer.Core\FlatSettingsJson.cs">
       <Link>Core\FlatSettingsJson.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\JsonLite.cs">
+      <Link>Core\JsonLite.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\Aoe4Models.cs">
+      <Link>Core\Aoe4Models.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\Aoe4WorldJson.cs">
+      <Link>Core\Aoe4WorldJson.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\IAoe4WorldClient.cs">
+      <Link>Core\IAoe4WorldClient.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\Aoe4WorldClient.cs">
+      <Link>Core\Aoe4WorldClient.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\Aoe4PlayerResolver.cs">
+      <Link>Core\Aoe4PlayerResolver.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\Aoe4MatchWatcher.cs">
+      <Link>Core\Aoe4MatchWatcher.cs</Link>
     </Compile>
   </ItemGroup>
   <ItemGroup>
@@ -151,6 +176,10 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Page Include="WidgetPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="SettingsPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

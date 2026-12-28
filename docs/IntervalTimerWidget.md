@@ -47,7 +47,9 @@ deprecated" build message is expected — it still receives security/reliability
 | File | Role |
 | --- | --- |
 | `App.xaml` / `App.xaml.cs` | Game Bar protocol activation, `XboxGameBarWidget` lifetime |
-| `WidgetPage.xaml` / `.cs` | the widget UI + timer wiring |
+| `WidgetPage.xaml` / `.cs` | compact pinned timer UI |
+| `SettingsPage.xaml` / `.cs` | tabbed Settings widget (`Timer` / `Audio` / `AoE4`) |
+| `WidgetRuntime.cs` | process-wide engine, audio, settings, and AoE4 watcher |
 | `AppDataSettingsStore.cs` | `ISettingsStore` over `LocalFolder\settings.json` |
 | `UwpSoundPlayer.cs` | `ISoundPlayer` via `Windows.Media.Playback.MediaPlayer`, plus `PlayAndWaitAsync` |
 | `CustomSoundStore.cs` | imports/lists/deletes user sound files under `LocalFolder\Sounds` |
@@ -122,6 +124,11 @@ enumerates. Game Bar finds the widget through this extension, *not* through the 
 `VisualElements` deliberately carries **no `AppListEntry="none"`**: the app shows up in Start
 and runs as a normal window too. Both entry points work at once.
 
+The standard widget declares `<SettingsSupported AppExtensionId="IntervalTimerWidgetSettings" />`.
+A second app extension with `<GameBarWidget Type="Settings">` hosts `SettingsPage`. Game Bar
+raises `SettingsClicked` on the parent widget; the page calls `ActivateSettingsAsync()`. The
+settings widget does not appear in the home menu and cannot be pinned.
+
 ### 2. Proxy/stub registration (a **package-level** `<Extensions>`, after `</Applications>`)
 
 ```xml
@@ -168,22 +175,26 @@ Game Bar (it just doesn't beep while suspended — a platform limit, not a bug).
 
 ### UI (`WidgetPage.xaml`)
 
-Plain UWP controls only (no WinUI 2 `NumberBox`):
+Plain UWP controls only (no WinUI 2 `NumberBox`). The pinned widget stays compact:
 
 ```
 RootGrid  (Background swapped Transparent <-> #EE1B1B1F at runtime)
 └─ Grid
-   ├─ Header           CountdownText (Consolas 40)   Start/Stop   ⚙ SettingsToggle
-   └─ SettingsPanel  (ScrollViewer, collapsed by default; ⚙ toggles it)
-      ├─ Interval        [ − ]  TextBox (InputScope Number)  [ + ]
-      ├─ Sound           ComboBox (built-ins + imports)   Test
-      │                  Import sound file...   Remove (custom sounds only)
-      ├─ Volume          Slider 0–100
-      ├─ Announcement    mode ComboBox, voice ComboBox, phrase TextBox,
-      │                  speaking-rate Slider, Test announcement
-      ├─ [ ] Transparent background
-      └─ [ ] Start timer when widget opens
+   └─ Header           CountdownText (Consolas 40)   Start/Stop   ⚙ Settings
 ```
+
+Settings live in `SettingsPage`, opened from Game Bar's title-bar settings button or the ⚙
+button. Standalone (Start menu) navigates to the same page in-frame. The page uses a `Pivot`
+with three tabs:
+
+- **Timer** — interval, transparent background, start timer when widget opens
+- **Audio** — sound picker, import/remove custom sound, volume, announcement mode, voice,
+  speech text, speaking rate, test buttons
+- **AoE4** — enable auto-start, player name / Profile ID + Verify, include custom games,
+  live status
+
+`WidgetRuntime` owns the engine so a settings change in the Settings widget applies live to
+the running timer in the same UWP process.
 
 ### Keyboard focus for text entry (`IntervalBox`, `SpeechTextBox`)
 
@@ -198,7 +209,7 @@ phrase box) silently does nothing.
 
 Fix: both text-entry boxes handle `PointerPressed` → `Window.Current.Activate()` to force Windows
 to hand keyboard focus back to the widget's window on every tap/click, before the user starts
-typing (`OnTextEntryPointerPressed` in `WidgetPage.xaml.cs`). They also `SelectAll()` on
+typing (`OnTextEntryPointerPressed` in `SettingsPage.xaml.cs`). They also `SelectAll()` on
 `GotFocus` so a single tap + type replaces the old value. See Microsoft's
 [click-through guide](https://learn.microsoft.com/en-us/xbox/game-bar/guide/click-through) for
 the related (but distinct) scenario of pinned widgets losing *all* input when click-through is
@@ -247,9 +258,8 @@ installed language packs) — Narrator's newer "Natural" voices aren't exposed t
 WinRT API. A cloud provider (e.g. Azure Speech) could implement `ISpeechProvider` the same way for
 higher-quality neural voices; that's out of scope for now.
 
-- **Collapsed by default** so the settings aren't on screen during a game — only the
-  countdown + Start/Stop show. The ⚙ `ToggleButton` expands/collapses `SettingsPanel`, then
-  `ResizeToFitContent()` grows/shrinks the Game Bar window to match.
+- The compact widget no longer expands an inline settings scroller. `ResizeToFitContent()`
+  still sizes the Game Bar window to the countdown header.
 - **`ResizeToFitContent()`** measures `RootGrid` with an unconstrained height and asks the
   SDK to resize to that. Two things matter here:
   - It must use **`XboxGameBarWidget.TryResizeWindowAsync`**, not
@@ -259,7 +269,7 @@ higher-quality neural voices; that's out of scope for now.
     when the toggle fires, so the live layout reports the clipped size, not the wanted one.
 
   The result is clamped to the widget's `MinWindowSize` / `MaxWindowSize` (which Game Bar
-  populates from the manifest's `<Size>` block: 88–440 high), so the content drives the size
+  populates from the manifest's `<Size>` block: 88–140 high), so the content drives the size
   instead of hardcoded constants.
 - **"Transparent background"** (persisted as `TimerSettings.TransparentBackground`, default
   **off**) switches `RootGrid.Background` between `Colors.Transparent` (the game shows
@@ -274,7 +284,8 @@ higher-quality neural voices; that's out of scope for now.
 
 Writes `settings.json` in `ApplicationData.Current.LocalFolder` (same local app-data folder as
 imported sounds). Every `Set` rewrites the file, so interval, sound, volume, announcement mode,
-spoken phrase, voice, speaking rate, and the running countdown all come back on the next launch.
+spoken phrase, voice, speaking rate, AoE4 auto-start options, and the running countdown all
+come back on the next launch.
 Integers are stored as JSON integers (not doubles) so `NextFireUtcTicks` keeps full precision.
 
 If the file is missing, existing `LocalSettings` values are copied in once. After that the file

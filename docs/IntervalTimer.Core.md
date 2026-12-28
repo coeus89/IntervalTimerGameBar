@@ -1,7 +1,7 @@
 # IntervalTimer.Core — architecture
 
-The shared library. No UI, no platform dependencies — just the timing engine, the settings
-model, and the sound catalog. Referenced by both front ends and by the test project.
+The shared library. No UI — the timing engine, the settings model, the sound catalog, and
+the optional AoE4 World match watcher. Referenced by both front ends and by the test project.
 
 - **TFM:** `netstandard2.0`, `LangVersion` 7.3, nullable disabled.
 - **Why `netstandard2.0`:** it's the only target that classic-UWP / .NET Native (C# 7.3) and
@@ -18,6 +18,10 @@ model, and the sound catalog. Referenced by both front ends and by the test proj
 | `TimerSettings.cs` | `ISettingsStore` interface + `TimerSettings` POCO with load/save |
 | `SoundCatalog.cs` | `SoundInfo` + the static `SoundCatalog` list |
 | `ISoundPlayer.cs` | one-method interface, implemented per app |
+| `Aoe4MatchWatcher.cs` | polls AoE4 World and raises match start/stop |
+| `Aoe4WorldClient.cs` | HttpClient wrapper with a descriptive User-Agent |
+| `Aoe4WorldJson.cs` / `JsonLite.cs` | dependency-free JSON parsing for API payloads |
+| `Aoe4PlayerResolver.cs` | name or Profile ID → AoE4 World identity |
 
 ## `IntervalTimerEngine`
 
@@ -94,7 +98,9 @@ interface ISettingsStore
 
 `TimerSettings` fields: `IntervalSeconds` (default 60), `SoundKey` (default `"beep"`),
 `Volume` (0–1, default 0.8), `AutoStart` (default false), `TransparentBackground` (default
-false — used only by the widget).
+false — used only by the widget), plus AoE4 fields that default off so existing callers stay
+unaffected: `Aoe4AutoStart`, `Aoe4PlayerQuery`, `Aoe4ProfileId`, `Aoe4PlayerName`,
+`Aoe4IncludeCustomGames`.
 
 - `Load(store)` reads the five keys, coerces each with `Convert.ToInt32/ToDouble/ToBoolean`
   **using `CultureInfo.InvariantCulture`** inside a try/catch (a bad value falls back to the
@@ -105,7 +111,9 @@ false — used only by the widget).
   `SoundKey` through `SoundCatalog.FromKey` (an unknown key becomes `"beep"`).
 
 Keys used across the codebase: `IntervalSeconds`, `SoundKey`, `Volume`, `AutoStart`
-(all apps); `WindowX`, `WindowY` (overlay only); `IsRunning`, `NextFireUtcTicks` (widget only).
+(all apps); `WindowX`, `WindowY` (overlay only); `IsRunning`, `NextFireUtcTicks` (widget only);
+`Aoe4AutoStart`, `Aoe4PlayerQuery`, `Aoe4ProfileId`, `Aoe4PlayerName`,
+`Aoe4IncludeCustomGames` (widget; overlay ignores them unless present).
 
 ## `SoundCatalog`
 
@@ -139,7 +147,7 @@ Not implemented in Core because the audio APIs (`Windows.Media.Playback`) aren't
 ## Tests — `IntervalTimer.Core.Tests`
 
 xUnit, `net10.0`, in `IntervalTimerWinUI.sln` (or `dotnet test IntervalTimer.Core.Tests`).
-26 tests across three files:
+Tests cover the engine, settings, sound catalog, JSON helpers, and the AoE4 watcher:
 
 - **`IntervalTimerEngineTests.cs`** — interval clamping; `Remaining` while stopped;
   `Elapsed` fires ~once per interval without drift; a long gap (`ResumeAt` 5 min ago) produces
@@ -150,6 +158,11 @@ xUnit, `net10.0`, in `IntervalTimerWinUI.sln` (or `dotnet test IntervalTimer.Cor
   back; `"0.8"` parses as `0.8` under `de-DE`; `Interval` property clamps independently.
 - **`SoundCatalogTests.cs`** — the five keys and order; `Default` is `beep`; `FromKey`
   case-insensitivity; blank/unknown → `Default`; `AppxUri` / `ToString()` shape.
+- **`Aoe4WorldJsonTests.cs`** — last-game / player-search parsing, custom-game detection,
+  missing fields, invalid JSON.
+- **`Aoe4MatchWatcherTests.cs`** — idle → ongoing → ended, game_id changes, custom-game
+  filtering, transient errors, missing profiles, manual start/stop override.
+- **`Aoe4PlayerResolverTests.cs`** — numeric Profile ID vs name search, exact-name preference.
 
 `DictionarySettingsStore` (test project) is the in-memory `ISettingsStore` used by the
 settings tests.

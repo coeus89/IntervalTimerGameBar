@@ -12,7 +12,11 @@ namespace IntervalTimerWidget
 {
     sealed partial class App : Application
     {
+        public const string WidgetExtensionId = "IntervalTimerWidget";
+        public const string SettingsExtensionId = "IntervalTimerWidgetSettings";
+
         private XboxGameBarWidget _widget;
+        private XboxGameBarWidget _settingsWidget;
 
         public App()
         {
@@ -42,12 +46,20 @@ namespace IntervalTimerWidget
                 rootFrame.NavigationFailed += OnNavigationFailed;
                 Window.Current.Content = rootFrame;
 
-                // Bootstraps the connection with Game Bar; must live for the process lifetime.
-                _widget = new XboxGameBarWidget(widgetArgs, Window.Current.CoreWindow, rootFrame);
+                if (string.Equals(widgetArgs.AppExtensionId, SettingsExtensionId, StringComparison.Ordinal))
+                {
+                    _settingsWidget = new XboxGameBarWidget(widgetArgs, Window.Current.CoreWindow, rootFrame);
+                    rootFrame.Navigate(typeof(SettingsPage), _settingsWidget);
+                    Window.Current.Closed += OnSettingsWindowClosed;
+                }
+                else
+                {
+                    // Bootstraps the connection with Game Bar; must live for the process lifetime.
+                    _widget = new XboxGameBarWidget(widgetArgs, Window.Current.CoreWindow, rootFrame);
+                    rootFrame.Navigate(typeof(WidgetPage), _widget);
+                    Window.Current.Closed += OnWidgetWindowClosed;
+                }
 
-                rootFrame.Navigate(typeof(WidgetPage), _widget);
-
-                Window.Current.Closed += OnWidgetWindowClosed;
                 Window.Current.Activate();
             }
             // else: a repeat activation for an already-running widget — nothing to do here.
@@ -57,6 +69,12 @@ namespace IntervalTimerWidget
         {
             _widget = null;
             Window.Current.Closed -= OnWidgetWindowClosed;
+        }
+
+        private void OnSettingsWindowClosed(object sender, Windows.UI.Core.CoreWindowEventArgs e)
+        {
+            _settingsWidget = null;
+            Window.Current.Closed -= OnSettingsWindowClosed;
         }
 
         /// <summary>
@@ -96,7 +114,9 @@ namespace IntervalTimerWidget
         private void OnSuspending(object sender, SuspendingEventArgs e)
         {
             var deferral = e.SuspendingOperation.GetDeferral();
+            try { WidgetRuntime.Current.PersistRunState(); } catch { /* best-effort */ }
             _widget = null;
+            _settingsWidget = null;
             deferral.Complete();
         }
     }

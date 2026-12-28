@@ -20,6 +20,11 @@ namespace IntervalTimer.Core.Tests
             Assert.Equal(AnnouncementFormatter.DefaultTemplate, s.SpeechText);
             Assert.Equal(string.Empty, s.VoiceId);
             Assert.Equal(TimerSettings.DefaultSpeechRate, s.SpeechRate);
+            Assert.False(s.Aoe4AutoStart);
+            Assert.Equal(string.Empty, s.Aoe4PlayerQuery);
+            Assert.Equal(0L, s.Aoe4ProfileId);
+            Assert.Equal(string.Empty, s.Aoe4PlayerName);
+            Assert.False(s.Aoe4IncludeCustomGames);
         }
 
         [Fact]
@@ -37,6 +42,11 @@ namespace IntervalTimer.Core.Tests
                 SpeechText = "{count}: {interval} elapsed, it's {time}",
                 VoiceId = "Microsoft David Desktop",
                 SpeechRate = 1.25,
+                Aoe4AutoStart = true,
+                Aoe4PlayerQuery = "Marinelord",
+                Aoe4ProfileId = 6943917,
+                Aoe4PlayerName = "Marinelord",
+                Aoe4IncludeCustomGames = true,
             };
 
             original.Save(store);
@@ -51,6 +61,34 @@ namespace IntervalTimer.Core.Tests
             Assert.Equal("{count}: {interval} elapsed, it's {time}", loaded.SpeechText);
             Assert.Equal("Microsoft David Desktop", loaded.VoiceId);
             Assert.Equal(1.25, loaded.SpeechRate, 3);
+            Assert.True(loaded.Aoe4AutoStart);
+            Assert.Equal("Marinelord", loaded.Aoe4PlayerQuery);
+            Assert.Equal(6943917L, loaded.Aoe4ProfileId);
+            Assert.Equal("Marinelord", loaded.Aoe4PlayerName);
+            Assert.True(loaded.Aoe4IncludeCustomGames);
+        }
+
+        [Fact]
+        public void Missing_aoe4_keys_keep_safe_defaults_for_existing_callers()
+        {
+            var s = TimerSettings.Load(new DictionarySettingsStore(
+                ("IntervalSeconds", 30),
+                ("SoundKey", "bell")));
+
+            Assert.Equal(30, s.IntervalSeconds);
+            Assert.False(s.Aoe4AutoStart);
+            Assert.Equal(0L, s.Aoe4ProfileId);
+            Assert.False(s.Aoe4IncludeCustomGames);
+        }
+
+        [Fact]
+        public void Normalize_clears_negative_aoe4_profile_id()
+        {
+            var s = new TimerSettings { Aoe4ProfileId = -5, Aoe4PlayerQuery = null, Aoe4PlayerName = null };
+            s.Normalize();
+            Assert.Equal(0L, s.Aoe4ProfileId);
+            Assert.Equal(string.Empty, s.Aoe4PlayerQuery);
+            Assert.Equal(string.Empty, s.Aoe4PlayerName);
         }
 
         [Fact]
