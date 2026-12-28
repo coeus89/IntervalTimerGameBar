@@ -14,6 +14,16 @@ namespace IntervalTimer.Core.Tests
         }
 
         [Fact]
+        public void Default_poll_interval_is_15_seconds()
+        {
+            Assert.Equal(TimeSpan.FromSeconds(15), Aoe4MatchWatcher.DefaultPollInterval);
+
+            var client = new FakeAoe4WorldClient();
+            using var watcher = new Aoe4MatchWatcher(client);
+            Assert.Equal(TimeSpan.FromSeconds(15), watcher.PollInterval);
+        }
+
+        [Fact]
         public async Task Idle_then_ongoing_raises_MatchStarted()
         {
             var client = new FakeAoe4WorldClient { NextGame = Game(1, false) };

@@ -16,7 +16,7 @@ namespace IntervalTimer.Core
     {
         public const string DefaultBaseUrl = "https://aoe4world.com/api/v0";
         public const string DefaultUserAgent =
-            "IntervalTimerWidget/1.3 (+https://github.com/coeus89/IntervalTimerGameBar)";
+            "IntervalTimerGameBar/1.0 (+https://github.com/coeus89/IntervalTimerGameBar)";
 
         private readonly HttpClient _http;
         private readonly bool _ownsHttp;
@@ -98,9 +98,12 @@ namespace IntervalTimer.Core
         private async Task<string> GetStringAsync(string relativeUrl)
         {
             HttpResponseMessage response = null;
+            HttpRequestMessage request = null;
             try
             {
-                response = await _http.GetAsync(_baseUrl + relativeUrl).ConfigureAwait(false);
+                request = new HttpRequestMessage(HttpMethod.Get, _baseUrl + relativeUrl);
+                request.Headers.TryAddWithoutValidation("User-Agent", DefaultUserAgent);
+                response = await _http.SendAsync(request).ConfigureAwait(false);
                 var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                 if (response.IsSuccessStatusCode) return body;
 
@@ -124,6 +127,7 @@ namespace IntervalTimer.Core
             finally
             {
                 if (response != null) response.Dispose();
+                if (request != null) request.Dispose();
             }
         }
 

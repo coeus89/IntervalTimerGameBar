@@ -15,7 +15,8 @@ namespace IntervalTimer.Core
     // skirmish games too.
     public sealed class Aoe4MatchWatcher : IDisposable
     {
-        public static readonly TimeSpan DefaultPollInterval = TimeSpan.FromSeconds(12);
+        /// <summary>Matches AoE4 World's official overlay poll cadence for <c>/games/last</c>.</summary>
+        public static readonly TimeSpan DefaultPollInterval = TimeSpan.FromSeconds(15);
 
         private readonly IAoe4WorldClient _client;
         private readonly TimeSpan _pollInterval;
@@ -65,6 +66,12 @@ namespace IntervalTimer.Core
         public bool IsEnabled
         {
             get { lock (_gate) { return _enabled; } }
+        }
+
+        /// <summary>Interval between <c>/games/last</c> polls.</summary>
+        public TimeSpan PollInterval
+        {
+            get { return _pollInterval; }
         }
 
         /// <summary>
