@@ -15,7 +15,7 @@ namespace IntervalTimer.Core.Tests
         public void Default_user_agent_identifies_the_app_and_repo_without_email()
         {
             Assert.Equal(
-                "IntervalTimerGameBar/1.0 (+https://github.com/coeus89/IntervalTimerGameBar)",
+                "IntervalTimerGameBar/1.0 (+https://github.com/coeus89/IntervalTimerGameBar; discord: https://discord.com/users/224923545455558656)",
                 Aoe4WorldClient.DefaultUserAgent);
             Assert.DoesNotContain("@", Aoe4WorldClient.DefaultUserAgent);
             Assert.DoesNotContain("Mozilla", Aoe4WorldClient.DefaultUserAgent, StringComparison.OrdinalIgnoreCase);

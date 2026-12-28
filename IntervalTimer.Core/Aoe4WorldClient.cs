@@ -16,7 +16,7 @@ namespace IntervalTimer.Core
     {
         public const string DefaultBaseUrl = "https://aoe4world.com/api/v0";
         public const string DefaultUserAgent =
-            "IntervalTimerGameBar/1.0 (+https://github.com/coeus89/IntervalTimerGameBar)";
+            "IntervalTimerGameBar/1.0 (+https://github.com/coeus89/IntervalTimerGameBar; discord: https://discord.com/users/224923545455558656)";
 
         private readonly HttpClient _http;
         private readonly bool _ownsHttp;
