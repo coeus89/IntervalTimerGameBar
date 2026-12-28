@@ -29,7 +29,7 @@ Package versions are centralized in `Directory.Packages.props`; the SDK is pinne
 **Windows-only.** Every project targets WinUI 3 / UWP; nothing here builds or runs on
 macOS/Linux. **Privacy policy:** [docs/PRIVACY.md](docs/PRIVACY.md). **License:** none committed yet —
 until one is added, treat the code as all-rights-reserved (ask the repo owner before reusing
-it elsewhere).
+it elsewhere). **Support:** [Ko-fi](https://ko-fi.com/tiberiuscn).
 
 ### Fastest path (already have the .NET 10 SDK?)
 
