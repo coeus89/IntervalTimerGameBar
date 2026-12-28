@@ -1,0 +1,9 @@
+# Planned interval-timer features
+
+Follow-ups after AoE4 World auto-start. Not implemented yet.
+
+- **Local AoE4 directory watcher.** Watch `Documents\My Games\Age of Empires IV` (`warnings.log` / `playback\temp.rec`, via a one-time `FolderPicker` + `FutureAccessList` in UWP) for instant match start/end detection, including offline/skirmish games.
+- **Multiple staggered timers and rotating TTS phrases.** Support 2–3 independent repeating reminders (for example 20s villager check, 60s minimap/scout, 3m lumber camp/upgrades) and cycle varied spoken phrases so a single repeating beep is harder to tune out.
+- **Game-clock milestone cues.** One-shot alerts at specific match timestamps (for example `04:30` scout enemy Feudal, `08:00` prep for relics), anchored to live match elapsed time from `started_at`.
+- **Auto-switching presets by civ or map.** Use player civ, opponent civ, and map from AoE4 World `/games/last` to load a matching timer preset or speak a short matchup note at match start.
+- **Build-order import to timed cues.** Import build orders (for example `aoe4guides.com` / `age4builder.com` JSON or text) and convert timestamped steps into scheduled TTS/sound cues.
