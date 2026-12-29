@@ -15,6 +15,7 @@ namespace IntervalTimerWidget
     public sealed partial class WidgetPage : Page
     {
         private const double WidgetWidth = 300;
+        private const double MinWindowWidth = 260;
         private const double MinWindowHeight = 88;
         private const double MaxWindowHeight = 140;
 
@@ -134,7 +135,14 @@ namespace IntervalTimerWidget
                 else
                 {
                     var view = ApplicationView.GetForCurrentView();
-                    if (view != null) view.TryResizeView(size);
+                    if (view != null)
+                    {
+                        // SettingsPage raises the standalone minimum while it is open.
+                        // Restore the compact timer minimum before shrinking, or
+                        // TryResizeView cannot go below the settings size.
+                        view.SetPreferredMinSize(new Size(MinWindowWidth, MinWindowHeight));
+                        view.TryResizeView(size);
+                    }
                 }
             }
             catch
