@@ -54,6 +54,9 @@ namespace IntervalTimerWidget
                 }
                 else
                 {
+                    // Game Bar can composite a transparent widget window; keep the frame from
+                    // painting an opaque theme fill over the game.
+                    rootFrame.Background = new Windows.UI.Xaml.Media.SolidColorBrush(Windows.UI.Colors.Transparent);
                     // Bootstraps the connection with Game Bar; must live for the process lifetime.
                     _widget = new XboxGameBarWidget(widgetArgs, Window.Current.CoreWindow, rootFrame);
                     rootFrame.Navigate(typeof(WidgetPage), _widget);
@@ -92,6 +95,7 @@ namespace IntervalTimerWidget
             }
             if (!e.PrelaunchActivated)
             {
+                rootFrame.Background = new Windows.UI.Xaml.Media.SolidColorBrush(Windows.UI.Colors.Transparent);
                 if (rootFrame.Content == null)
                     rootFrame.Navigate(typeof(WidgetPage), null);
 

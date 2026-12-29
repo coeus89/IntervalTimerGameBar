@@ -19,9 +19,8 @@ namespace IntervalTimerWidget
         private const double MinWindowHeight = 88;
         private const double MaxWindowHeight = 140;
 
-        private static readonly Brush PanelBrush =
-            new SolidColorBrush(Color.FromArgb(0xEE, 0x1B, 0x1B, 0x1F));
-        private static readonly Brush ClearBrush = new SolidColorBrush(Colors.Transparent);
+        private const byte PanelRgb = 0x1B;
+        private const byte PanelMaxAlpha = 0xEE;
 
         private readonly WidgetRuntime _runtime = WidgetRuntime.Current;
 
@@ -106,7 +105,14 @@ namespace IntervalTimerWidget
 
         private void ApplyBackground()
         {
-            RootGrid.Background = _runtime.Settings.TransparentBackground ? ClearBrush : PanelBrush;
+            // Fade only the panel. Countdown text and buttons keep their own opacity.
+            var opacity = _runtime.Settings.BackgroundOpacity;
+            if (opacity < 0) opacity = 0;
+            if (opacity > 1) opacity = 1;
+            var alpha = (byte)Math.Round(opacity * PanelMaxAlpha);
+            var brush = new SolidColorBrush(Color.FromArgb(alpha, PanelRgb, PanelRgb, 0x1F));
+            RootGrid.Background = brush;
+            Background = brush;
         }
 
         private async void ResizeToFitContent()

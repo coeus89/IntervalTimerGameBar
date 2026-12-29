@@ -76,7 +76,7 @@ namespace IntervalTimerWidget
 
             IntervalBox.Text = settings.IntervalSeconds.ToString(CultureInfo.InvariantCulture);
             VolumeSlider.Value = settings.Volume * 100.0;
-            TransparentCheck.IsChecked = settings.TransparentBackground;
+            BackgroundOpacitySlider.Value = settings.BackgroundOpacity * 100.0;
             AutoStartCheck.IsChecked = settings.AutoStart;
 
             AnnouncementModeBox.ItemsSource = AnnouncementModeItems;
@@ -230,10 +230,11 @@ namespace IntervalTimerWidget
 
         private void OnIntervalDown(object sender, RoutedEventArgs e) { CommitInterval(CurrentIntervalInput() - 1); }
 
-        private void OnTransparentChanged(object sender, RoutedEventArgs e)
+        private void OnBackgroundOpacityChanged(object sender, Windows.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
         {
             if (_loading) return;
-            _runtime.Settings.TransparentBackground = TransparentCheck.IsChecked == true;
+            _runtime.Settings.BackgroundOpacity = e.NewValue / 100.0;
+            _runtime.Settings.TransparentBackground = _runtime.Settings.BackgroundOpacity < 0.999;
             _runtime.SaveSettings();
         }
 

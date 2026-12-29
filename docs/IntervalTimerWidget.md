@@ -271,11 +271,12 @@ higher-quality neural voices; that's out of scope for now.
   The result is clamped to the widget's `MinWindowSize` / `MaxWindowSize` (which Game Bar
   populates from the manifest's `<Size>` block: 88–140 high), so the content drives the size
   instead of hardcoded constants.
-- **"Transparent background"** (persisted as `TimerSettings.TransparentBackground`, default
-  **off**) switches `RootGrid.Background` between `Colors.Transparent` (the game shows
-  through — needs `<AllowForegroundTransparency>` in the manifest, which is set) and a solid
-  dark panel. It starts opaque so the widget is visible on first run; the choice persists
-  once changed.
+- **"Background opacity"** (persisted as `TimerSettings.BackgroundOpacity`, default **1**)
+  fades only the timer panel. Countdown text and buttons stay fully opaque. Older saves that
+  only have `TransparentBackground=true` load as opacity **0**. Game Bar can show the game
+  through a transparent panel because `<AllowForegroundTransparency>` is set. A normal
+  Start-menu UWP window cannot composite with the desktop, so opacity there only fades the
+  panel against the window's own fill.
 - The `ComboBox` has **no `DisplayMemberPath`** — it relies on `SoundInfo.ToString()`,
   because `DisplayMemberPath` binding uses reflection that .NET Native / a future AOT pass
   can trim.

@@ -98,8 +98,9 @@ interface ISettingsStore
 
 `TimerSettings` fields: `IntervalSeconds` (default 60), `SoundKey` (default `"beep"`),
 `Volume` (0–1, default 0.8), `AutoStart` (default false), `TransparentBackground` (default
-false — used only by the widget), plus AoE4 fields that default off so existing callers stay
-unaffected: `Aoe4AutoStart`, `Aoe4PlayerQuery`, `Aoe4ProfileId`, `Aoe4PlayerName`,
+false — used only by the widget), `BackgroundOpacity` (0–1, default 1; missing values are
+derived from `TransparentBackground`), plus AoE4 fields that default off so existing callers
+stay unaffected: `Aoe4AutoStart`, `Aoe4PlayerQuery`, `Aoe4ProfileId`, `Aoe4PlayerName`,
 `Aoe4IncludeCustomGames`.
 
 - `Load(store)` reads the five keys, coerces each with `Convert.ToInt32/ToDouble/ToBoolean`

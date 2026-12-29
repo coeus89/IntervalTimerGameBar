@@ -16,6 +16,7 @@ namespace IntervalTimer.Core.Tests
             Assert.Equal(TimerSettings.DefaultVolume, s.Volume);
             Assert.False(s.AutoStart);
             Assert.False(s.TransparentBackground);
+            Assert.Equal(1.0, s.BackgroundOpacity);
             Assert.Equal(AnnouncementMode.Sound, s.AnnouncementMode);
             Assert.Equal(AnnouncementFormatter.DefaultTemplate, s.SpeechText);
             Assert.Equal(string.Empty, s.VoiceId);
@@ -38,6 +39,7 @@ namespace IntervalTimer.Core.Tests
                 Volume = 0.33,
                 AutoStart = true,
                 TransparentBackground = true,
+                BackgroundOpacity = 0.35,
                 AnnouncementMode = AnnouncementMode.SoundThenSpeech,
                 SpeechText = "{count}: {interval} elapsed, it's {time}",
                 VoiceId = "Microsoft David Desktop",
@@ -57,6 +59,7 @@ namespace IntervalTimer.Core.Tests
             Assert.Equal(0.33, loaded.Volume, 3);
             Assert.True(loaded.AutoStart);
             Assert.True(loaded.TransparentBackground);
+            Assert.Equal(0.35, loaded.BackgroundOpacity, 3);
             Assert.Equal(AnnouncementMode.SoundThenSpeech, loaded.AnnouncementMode);
             Assert.Equal("{count}: {interval} elapsed, it's {time}", loaded.SpeechText);
             Assert.Equal("Microsoft David Desktop", loaded.VoiceId);
@@ -66,6 +69,33 @@ namespace IntervalTimer.Core.Tests
             Assert.Equal(6943917L, loaded.Aoe4ProfileId);
             Assert.Equal("Marinelord", loaded.Aoe4PlayerName);
             Assert.True(loaded.Aoe4IncludeCustomGames);
+        }
+
+        [Fact]
+        public void Legacy_transparent_flag_maps_to_zero_background_opacity()
+        {
+            var s = TimerSettings.Load(new DictionarySettingsStore(("TransparentBackground", true)));
+            Assert.True(s.TransparentBackground);
+            Assert.Equal(0.0, s.BackgroundOpacity);
+        }
+
+        [Fact]
+        public void Legacy_opaque_flag_maps_to_full_background_opacity()
+        {
+            var s = TimerSettings.Load(new DictionarySettingsStore(("TransparentBackground", false)));
+            Assert.False(s.TransparentBackground);
+            Assert.Equal(1.0, s.BackgroundOpacity);
+        }
+
+        [Theory]
+        [InlineData(-0.2, 0.0)]
+        [InlineData(1.4, 1.0)]
+        [InlineData(0.4, 0.4)]
+        public void Normalize_clamps_background_opacity(double input, double expected)
+        {
+            var s = new TimerSettings { BackgroundOpacity = input };
+            s.Normalize();
+            Assert.Equal(expected, s.BackgroundOpacity);
         }
 
         [Fact]
