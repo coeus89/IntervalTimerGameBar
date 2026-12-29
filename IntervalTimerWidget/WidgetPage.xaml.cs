@@ -110,9 +110,12 @@ namespace IntervalTimerWidget
             if (opacity < 0) opacity = 0;
             if (opacity > 1) opacity = 1;
             var alpha = (byte)Math.Round(opacity * PanelMaxAlpha);
-            var brush = new SolidColorBrush(Color.FromArgb(alpha, PanelRgb, PanelRgb, 0x1F));
-            RootGrid.Background = brush;
-            Background = brush;
+            // Only RootGrid carries the panel opacity. Painting the same brush on the
+            // Page as well would stack two translucent layers and look more opaque
+            // than the slider value. Keep the page itself transparent so Game Bar
+            // can still composite the game behind the widget.
+            RootGrid.Background = new SolidColorBrush(Color.FromArgb(alpha, PanelRgb, PanelRgb, 0x1F));
+            Background = new SolidColorBrush(Colors.Transparent);
         }
 
         private async void ResizeToFitContent()

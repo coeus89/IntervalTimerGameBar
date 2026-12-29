@@ -8,7 +8,7 @@
     mc:Ignorable="d"
     Background="Transparent">
 
-    <!-- RootGrid.Background is switched between Transparent and a solid panel at runtime -->
+    <!-- RootGrid.Background carries the panel opacity. The Page stays Transparent. -->
     <Grid x:Name="RootGrid" Background="Transparent">
         <Grid Padding="12">
             <Grid ColumnSpacing="8">
