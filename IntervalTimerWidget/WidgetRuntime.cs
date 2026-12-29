@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using IntervalTimer.Core;
+using Windows.UI.Core;
 
 namespace IntervalTimerWidget
 {
@@ -45,6 +46,7 @@ namespace IntervalTimerWidget
         private IReadOnlyList<SoundInfo> _customSoundList = new SoundInfo[0];
         private bool _initialized;
         private int _announceCount;
+        private CoreDispatcher _uiDispatcher;
 
         private WidgetRuntime()
         {
@@ -72,6 +74,12 @@ namespace IntervalTimerWidget
         public IReadOnlyList<SoundInfo> CustomSoundList { get { return _customSoundList; } }
         public int AnnounceCount { get { return _announceCount; } }
 
+        /// <summary>Keep media/speech playback on the timer widget's UI thread.</summary>
+        public void AttachDispatcher(CoreDispatcher dispatcher)
+        {
+            if (dispatcher != null) _uiDispatcher = dispatcher;
+        }
+
         public void Initialize()
         {
             if (_initialized) return;
@@ -94,12 +102,19 @@ namespace IntervalTimerWidget
 
         public void SaveSettings()
         {
-            _settings.Normalize();
-            _settings.Save(_store);
-            _engine.IntervalSeconds = _settings.IntervalSeconds;
-            ApplyAoe4Watcher();
-            PersistRunState();
-            Raise(SettingsChanged);
+            try
+            {
+                _settings.Normalize();
+                _settings.Save(_store);
+                _engine.IntervalSeconds = _settings.IntervalSeconds;
+                ApplyAoe4Watcher();
+                PersistRunState();
+                Raise(SettingsChanged);
+            }
+            catch (Exception ex)
+            {
+                WidgetErrorLog.Write("SaveSettings", ex);
+            }
         }
 
         public void ApplyInterval(int seconds)
@@ -143,13 +158,27 @@ namespace IntervalTimerWidget
 
         public void PlayTestSound()
         {
-            _sound.Play(ResolveSelectedSound(), _settings.Volume);
+            RunOnUi(delegate { _sound.Play(ResolveSelectedSound(), _settings.Volume); });
         }
 
-        public async Task PlayTestAnnouncementAsync()
+        public Task PlayTestAnnouncementAsync()
         {
-            var context = new AnnouncementContext(_engine.Interval, Math.Max(_announceCount, 1), DateTime.Now);
-            await _alert.PlayAsync(_settings, context);
+            var tcs = new TaskCompletionSource<bool>();
+            RunOnUi(async delegate
+            {
+                try
+                {
+                    var context = new AnnouncementContext(_engine.Interval, Math.Max(_announceCount, 1), DateTime.Now);
+                    await _alert.PlayAsync(_settings, context);
+                    tcs.TrySetResult(true);
+                }
+                catch (Exception ex)
+                {
+                    WidgetErrorLog.Write("PlayTestAnnouncement", ex);
+                    tcs.TrySetResult(false);
+                }
+            });
+            return tcs.Task;
         }
 
         public async Task<Aoe4PlayerIdentity> ResolvePlayerAsync(string query)
@@ -217,13 +246,33 @@ namespace IntervalTimerWidget
             }
         }
 
-        private async void OnElapsed(object sender, IntervalElapsedEventArgs e)
+        private void OnElapsed(object sender, IntervalElapsedEventArgs e)
         {
-            _announceCount++;
-            var context = new AnnouncementContext(_engine.Interval, _announceCount, DateTime.Now);
-            try { await _alert.PlayAsync(_settings, context); }
-            catch { /* playback is best-effort */ }
-            PersistRunState();
+            RunOnUi(async delegate
+            {
+                _announceCount++;
+                var context = new AnnouncementContext(_engine.Interval, _announceCount, DateTime.Now);
+                try { await _alert.PlayAsync(_settings, context); }
+                catch (Exception ex) { WidgetErrorLog.Write("ElapsedPlayback", ex); }
+                PersistRunState();
+            });
+        }
+
+        private void RunOnUi(Action action)
+        {
+            try
+            {
+                var dispatcher = _uiDispatcher;
+                if (dispatcher == null || dispatcher.HasThreadAccess) action();
+                else
+                {
+                    var ignored = dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => action());
+                }
+            }
+            catch (Exception ex)
+            {
+                WidgetErrorLog.Write("RunOnUi", ex);
+            }
         }
 
         private void RaiseTick(IntervalTickEventArgs e)
@@ -234,7 +283,9 @@ namespace IntervalTimerWidget
 
         private static void Raise(EventHandler handler)
         {
-            if (handler != null) handler(Current, EventArgs.Empty);
+            if (handler == null) return;
+            try { handler(Current, EventArgs.Empty); }
+            catch (Exception ex) { WidgetErrorLog.Write("RuntimeEvent", ex); }
         }
     }
 }

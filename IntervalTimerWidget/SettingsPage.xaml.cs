@@ -54,11 +54,18 @@ namespace IntervalTimerWidget
 
         private async void OnLoaded(object sender, RoutedEventArgs e)
         {
-            _runtime.Initialize();
-            _runtime.SettingsChanged += OnRuntimeSettingsChanged;
-            _runtime.Aoe4StatusChanged += OnAoe4StatusChanged;
-            ResizeStandaloneWindow();
-            await LoadUiAsync();
+            try
+            {
+                _runtime.Initialize();
+                _runtime.SettingsChanged += OnRuntimeSettingsChanged;
+                _runtime.Aoe4StatusChanged += OnAoe4StatusChanged;
+                ResizeStandaloneWindow();
+                await LoadUiAsync();
+            }
+            catch (Exception ex)
+            {
+                WidgetErrorLog.Write("SettingsPage.OnLoaded", ex);
+            }
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -83,10 +90,11 @@ namespace IntervalTimerWidget
             AnnouncementModeBox.SelectedItem =
                 AnnouncementModeItems.FirstOrDefault(i => i.Mode == settings.AnnouncementMode) ?? AnnouncementModeItems[0];
 
-            VoiceBox.ItemsSource = _runtime.SpeechProvider.Voices;
+            var voices = _runtime.SpeechProvider.Voices ?? new VoiceOption[0];
+            VoiceBox.ItemsSource = voices;
             VoiceBox.SelectedItem =
-                _runtime.SpeechProvider.Voices.FirstOrDefault(v => v.Id == settings.VoiceId)
-                ?? _runtime.SpeechProvider.Voices.FirstOrDefault();
+                voices.FirstOrDefault(v => v.Id == settings.VoiceId)
+                ?? voices.FirstOrDefault();
 
             SpeechTextBox.Text = settings.SpeechText;
             SpeechRateSlider.Value = settings.SpeechRate * 100.0;

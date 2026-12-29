@@ -100,6 +100,7 @@
       <DependentUpon>SettingsPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="WidgetRuntime.cs" />
+    <Compile Include="WidgetErrorLog.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <!-- IntervalTimer.Core compiled from source (a ProjectReference to the modern-SDK-built
          netstandard2.0 lib drags incompatible facades into the package). -->

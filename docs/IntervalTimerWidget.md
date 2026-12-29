@@ -50,6 +50,7 @@ deprecated" build message is expected — it still receives security/reliability
 | `WidgetPage.xaml` / `.cs` | compact pinned timer UI |
 | `SettingsPage.xaml` / `.cs` | tabbed Settings widget (`Timer` / `Audio` / `AoE4`) |
 | `WidgetRuntime.cs` | process-wide engine, audio, settings, and AoE4 watcher |
+| `WidgetErrorLog.cs` | best-effort crash log at `LocalFolder\widget-error.log` |
 | `AppDataSettingsStore.cs` | `ISettingsStore` over `LocalFolder\settings.json` |
 | `UwpSoundPlayer.cs` | `ISoundPlayer` via `Windows.Media.Playback.MediaPlayer`, plus `PlayAndWaitAsync` |
 | `CustomSoundStore.cs` | imports/lists/deletes user sound files under `LocalFolder\Sounds` |
@@ -127,7 +128,10 @@ and runs as a normal window too. Both entry points work at once.
 The standard widget declares `<SettingsSupported AppExtensionId="IntervalTimerWidgetSettings" />`.
 A second app extension with `<GameBarWidget Type="Settings">` hosts `SettingsPage`. Game Bar
 raises `SettingsClicked` on the parent widget; the page calls `ActivateSettingsAsync()`. The
-settings widget does not appear in the home menu and cannot be pinned.
+settings widget does not appear in the home menu and cannot be pinned. While Game Bar is
+dismissed (`PinnedOnly`) or click-through is on, the in-page gear is hidden and
+`SettingsSupported` is turned off so a settings activation is not attempted. Failures are
+appended to `LocalFolder\widget-error.log`.
 
 ### 2. Proxy/stub registration (a **package-level** `<Extensions>`, after `</Applications>`)
 

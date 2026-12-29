@@ -38,25 +38,42 @@ namespace IntervalTimerWidget
             base.OnNavigatedTo(e);
             _widget = e.Parameter as XboxGameBarWidget;
             if (_widget != null)
+            {
                 _widget.SettingsClicked += OnGameBarSettingsClicked;
+                _widget.GameBarDisplayModeChanged += OnGameBarStateChanged;
+                _widget.ClickThroughEnabledChanged += OnGameBarStateChanged;
+            }
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
             if (_widget != null)
+            {
                 _widget.SettingsClicked -= OnGameBarSettingsClicked;
+                _widget.GameBarDisplayModeChanged -= OnGameBarStateChanged;
+                _widget.ClickThroughEnabledChanged -= OnGameBarStateChanged;
+            }
             base.OnNavigatedFrom(e);
         }
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            _runtime.Initialize();
-            _runtime.Tick += OnTick;
-            _runtime.SettingsChanged += OnSettingsChanged;
+            try
+            {
+                _runtime.AttachDispatcher(Dispatcher);
+                _runtime.Initialize();
+                _runtime.Tick += OnTick;
+                _runtime.SettingsChanged += OnSettingsChanged;
 
-            ApplyBackground();
-            UpdateUi(_runtime.Engine.Remaining, _runtime.Engine.IsRunning);
-            ResizeToFitContent();
+                ApplyBackground();
+                UpdateUi(_runtime.Engine.Remaining, _runtime.Engine.IsRunning);
+                UpdateSettingsAvailability();
+                ResizeToFitContent();
+            }
+            catch (Exception ex)
+            {
+                WidgetErrorLog.Write("WidgetPage.OnLoaded", ex);
+            }
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -165,22 +182,68 @@ namespace IntervalTimerWidget
             _runtime.ToggleTimerFromUser();
         }
 
+        private void OnGameBarStateChanged(XboxGameBarWidget sender, object args)
+        {
+            RunOnUi(UpdateSettingsAvailability);
+        }
+
+        private bool CanOpenGameBarSettings()
+        {
+            if (_widget == null) return true;
+            try
+            {
+                // Settings widgets are hosted by the Game Bar overlay. When the overlay is
+                // closed, a pinned widget is PinnedOnly and ActivateSettingsAsync cannot
+                // present settings. Click-through also swallows widget input.
+                if (_widget.GameBarDisplayMode == XboxGameBarDisplayMode.PinnedOnly) return false;
+                if (_widget.ClickThroughEnabled) return false;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                WidgetErrorLog.Write("CanOpenGameBarSettings", ex);
+                return false;
+            }
+        }
+
+        private void UpdateSettingsAvailability()
+        {
+            var canOpen = CanOpenGameBarSettings();
+            SettingsButton.Visibility = canOpen ? Visibility.Visible : Visibility.Collapsed;
+            SettingsButton.IsEnabled = canOpen;
+            if (_widget == null) return;
+            try { _widget.SettingsSupported = canOpen; }
+            catch (Exception ex) { WidgetErrorLog.Write("SettingsSupported", ex); }
+        }
+
         private async void OnGameBarSettingsClicked(XboxGameBarWidget sender, object args)
         {
-            try { await sender.ActivateSettingsAsync(); }
-            catch { /* Game Bar refused the settings activation */ }
+            await TryActivateSettingsAsync(sender);
         }
 
         private async void OnSettingsClicked(object sender, RoutedEventArgs e)
         {
             if (_widget != null)
             {
-                try { await _widget.ActivateSettingsAsync(); }
-                catch { /* fall through to in-frame settings if Game Bar cannot open them */ }
+                await TryActivateSettingsAsync(_widget);
                 return;
             }
 
-            Frame.Navigate(typeof(SettingsPage));
+            try { Frame.Navigate(typeof(SettingsPage)); }
+            catch (Exception ex) { WidgetErrorLog.Write("NavigateSettings", ex); }
+        }
+
+        private async System.Threading.Tasks.Task TryActivateSettingsAsync(XboxGameBarWidget widget)
+        {
+            if (widget == null) return;
+            if (!CanOpenGameBarSettings())
+            {
+                UpdateSettingsAvailability();
+                return;
+            }
+
+            try { await widget.ActivateSettingsAsync(); }
+            catch (Exception ex) { WidgetErrorLog.Write("ActivateSettingsAsync", ex); }
         }
     }
 }
