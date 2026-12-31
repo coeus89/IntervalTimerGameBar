@@ -49,7 +49,7 @@ supports. Everything modern (and everything the average user actually wants) is 
 | Solution | Projects | Build with |
 | --- | --- | --- |
 | `IntervalTimerWinUI.sln` | Core, Overlay, Tests | `dotnet` / VS 2026 / `build.ps1` |
-| `IntervalTimerWidget.sln` | Core, Widget | **VS 2022** + UWP workload / `build-widget.ps1` |
+| `IntervalTimerWidget.sln` | IntervalTimerWidget, BuildOrderWidget | **VS 2022** + UWP workload / `build-widget.ps1` / `build-build-order-widget.ps1` |
 
 The widget is kept out of the main solution because the .NET CLI can't build a classic
 non-SDK UWP project, and VS 2026's project system can't load one. VS 2022 (17.x) with the

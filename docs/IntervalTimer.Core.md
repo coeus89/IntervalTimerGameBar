@@ -18,6 +18,12 @@ model, and the sound catalog. Referenced by both front ends and by the test proj
 | `TimerSettings.cs` | `ISettingsStore` interface + `TimerSettings` POCO with load/save |
 | `SoundCatalog.cs` | `SoundInfo` + the static `SoundCatalog` list |
 | `ISoundPlayer.cs` | one-method interface, implemented per app |
+| `BuildOrders/` | AoE4 overlay JSON parser, aoe4guides loader, timer, narrator |
+
+## `BuildOrders`
+
+Additive `netstandard2.0` / C# 7.3 types used by `BuildOrderWidget`. Existing timer apps do
+not call them. See [BuildOrderWidget.md](BuildOrderWidget.md).
 
 ## `IntervalTimerEngine`
 

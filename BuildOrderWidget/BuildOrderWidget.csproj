@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    Classic UWP (.NET Native). Same Game Bar SDK constraints as IntervalTimerWidget:
+    Microsoft.Gaming.XboxGameBar is not projected by CsWinRT in a modern UseUwp project.
+  -->
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
+    <ProjectGuid>{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}</ProjectGuid>
+    <OutputType>AppContainerExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>BuildOrderWidget</RootNamespace>
+    <AssemblyName>BuildOrderWidget</AssemblyName>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <TargetPlatformIdentifier>UAP</TargetPlatformIdentifier>
+    <TargetPlatformVersion Condition=" '$(TargetPlatformVersion)' == '' ">10.0.26100.0</TargetPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <MinimumVisualStudioVersion>14</MinimumVisualStudioVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{A5A43C5B-DE2A-4C0C-9213-0A381AF9435A};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <WindowsXamlEnableOverview>true</WindowsXamlEnableOverview>
+    <AppxPackageSigningEnabled>False</AppxPackageSigningEnabled>
+    <GenerateAppInstallerFile>False</GenerateAppInstallerFile>
+    <AppxAutoIncrementPackageRevision>False</AppxAutoIncrementPackageRevision>
+    <AppxSymbolPackageEnabled>False</AppxSymbolPackageEnabled>
+    <AppxBundle>Never</AppxBundle>
+    <AppxBundlePlatforms>x64</AppxBundlePlatforms>
+    <HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
+    <LangVersion>7.3</LangVersion>
+    <GenerateTemporaryStoreCertificate>True</GenerateTemporaryStoreCertificate>
+    <AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>
+    <GenerateTestArtifacts>True</GenerateTestArtifacts>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE;WINDOWS_UWP</DefineConstants>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <OutputPath>bin\x64\Release\</OutputPath>
+    <DefineConstants>TRACE;NETFX_CORE;WINDOWS_UWP</DefineConstants>
+    <Optimize>true</Optimize>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <UseDotNetNativeToolchain>true</UseDotNetNativeToolchain>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|ARM64'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\ARM64\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE;WINDOWS_UWP</DefineConstants>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>full</DebugType>
+    <PlatformTarget>ARM64</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|ARM64'">
+    <OutputPath>bin\ARM64\Release\</OutputPath>
+    <DefineConstants>TRACE;NETFX_CORE;WINDOWS_UWP</DefineConstants>
+    <Optimize>true</Optimize>
+    <NoWarn>;2008</NoWarn>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>ARM64</PlatformTarget>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <UseDotNetNativeToolchain>true</UseDotNetNativeToolchain>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="AppDataSettingsStore.cs" />
+    <Compile Include="VoiceOption.cs" />
+    <Compile Include="WidgetErrorLog.cs" />
+    <Compile Include="WidgetSpeechPlayer.cs" />
+    <Compile Include="WidgetPage.xaml.cs">
+      <DependentUpon>WidgetPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <!-- IntervalTimer.Core compiled from source (a ProjectReference to the modern-SDK-built
+         netstandard2.0 lib drags incompatible facades into the package). -->
+    <Compile Include="..\IntervalTimer.Core\TimerSettings.cs">
+      <Link>Core\TimerSettings.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\SoundCatalog.cs">
+      <Link>Core\SoundCatalog.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\AnnouncementMode.cs">
+      <Link>Core\AnnouncementMode.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\AnnouncementFormatter.cs">
+      <Link>Core\AnnouncementFormatter.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\FlatSettingsJson.cs">
+      <Link>Core\FlatSettingsJson.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\BuildOrderModels.cs">
+      <Link>Core\BuildOrders\BuildOrderModels.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\BuildOrderJson.cs">
+      <Link>Core\BuildOrders\BuildOrderJson.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\BuildOrderTime.cs">
+      <Link>Core\BuildOrders\BuildOrderTime.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\BuildOrderParser.cs">
+      <Link>Core\BuildOrders\BuildOrderParser.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\BuildOrderIds.cs">
+      <Link>Core\BuildOrders\BuildOrderIds.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\IBuildOrderHttpClient.cs">
+      <Link>Core\BuildOrders\IBuildOrderHttpClient.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\Aoe4GuidesClient.cs">
+      <Link>Core\BuildOrders\Aoe4GuidesClient.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\IBuildOrderCache.cs">
+      <Link>Core\BuildOrders\IBuildOrderCache.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\MemoryBuildOrderCache.cs">
+      <Link>Core\BuildOrders\MemoryBuildOrderCache.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\FileBuildOrderCache.cs">
+      <Link>Core\BuildOrders\FileBuildOrderCache.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\BuildOrderLoader.cs">
+      <Link>Core\BuildOrders\BuildOrderLoader.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\IBuildOrderClock.cs">
+      <Link>Core\BuildOrders\IBuildOrderClock.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\BuildOrderSnapshot.cs">
+      <Link>Core\BuildOrders\BuildOrderSnapshot.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\BuildOrderTimer.cs">
+      <Link>Core\BuildOrders\BuildOrderTimer.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\IconSpeech.cs">
+      <Link>Core\BuildOrders\IconSpeech.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\NarrationPlanner.cs">
+      <Link>Core\BuildOrders\NarrationPlanner.cs</Link>
+    </Compile>
+    <Compile Include="..\IntervalTimer.Core\BuildOrders\BuildOrderSettings.cs">
+      <Link>Core\BuildOrders\BuildOrderSettings.cs</Link>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <AppxManifest Include="Package.appxmanifest">
+      <SubType>Designer</SubType>
+    </AppxManifest>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\LockScreenLogo.scale-200.png" />
+    <Content Include="Assets\SplashScreen.scale-200.png" />
+    <Content Include="Assets\Square150x150Logo.scale-200.png" />
+    <Content Include="Assets\Square44x44Logo.scale-200.png" />
+    <Content Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
+    <Content Include="Assets\StoreLogo.png" />
+    <Content Include="Assets\Wide310x150Logo.scale-200.png" />
+    <None Include="Package.StoreAssociation.xml" />
+    <Content Include="Properties\Default.rd.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Page Include="WidgetPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Gaming.XboxGameBar">
+      <Version>7.3.2607010</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NETCore.UniversalWindowsPlatform">
+      <Version>6.2.14</Version>
+    </PackageReference>
+  </ItemGroup>
+  <PropertyGroup>
+    <XboxGameBar-Platform Condition="'$(Platform)' == 'x86'">win32</XboxGameBar-Platform>
+    <XboxGameBar-Platform Condition="'$(Platform)' != 'x86'">$(Platform)</XboxGameBar-Platform>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '14.0' ">
+    <VisualStudioVersion>14.0</VisualStudioVersion>
+  </PropertyGroup>
+  <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
+</Project>

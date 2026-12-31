@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.37614.0 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IntervalTimerWidget", "IntervalTimerWidget\IntervalTimerWidget.csproj", "{2E4B7C10-9A3F-4D28-B6E1-8C7A4F2D9B01}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BuildOrderWidget", "BuildOrderWidget\BuildOrderWidget.csproj", "{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|ARM64 = Debug|ARM64
@@ -33,6 +35,24 @@ Global
 		{2E4B7C10-9A3F-4D28-B6E1-8C7A4F2D9B01}.Release|x86.ActiveCfg = Release|x86
 		{2E4B7C10-9A3F-4D28-B6E1-8C7A4F2D9B01}.Release|x86.Build.0 = Release|x86
 		{2E4B7C10-9A3F-4D28-B6E1-8C7A4F2D9B01}.Release|x86.Deploy.0 = Release|x86
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Debug|ARM64.ActiveCfg = Debug|ARM64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Debug|ARM64.Build.0 = Debug|ARM64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Debug|ARM64.Deploy.0 = Debug|ARM64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Debug|x64.ActiveCfg = Debug|x64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Debug|x64.Build.0 = Debug|x64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Debug|x64.Deploy.0 = Debug|x64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Debug|x86.ActiveCfg = Debug|x86
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Debug|x86.Build.0 = Debug|x86
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Debug|x86.Deploy.0 = Debug|x86
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Release|ARM64.ActiveCfg = Release|ARM64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Release|ARM64.Build.0 = Release|ARM64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Release|ARM64.Deploy.0 = Release|ARM64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Release|x64.ActiveCfg = Release|x64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Release|x64.Build.0 = Release|x64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Release|x64.Deploy.0 = Release|x64
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Release|x86.ActiveCfg = Release|x86
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Release|x86.Build.0 = Release|x86
+		{B7C4E210-6A91-4D3F-8E52-1C9A0F7B4D22}.Release|x86.Deploy.0 = Release|x86
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
