@@ -1,0 +1,151 @@
+<Page
+    x:Class="IntervalTimerWidget.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:IntervalTimerWidget"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="#EE1B1B1F">
+
+    <Grid Padding="12" RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="BackButton" Grid.Column="0" Content="Back" Click="OnBack"
+                    Visibility="Collapsed" />
+            <TextBlock Grid.Column="1" Text="Interval Timer settings" FontSize="18"
+                       FontWeight="SemiBold" VerticalAlignment="Center" />
+        </Grid>
+
+        <Pivot x:Name="SettingsPivot" Grid.Row="1">
+            <PivotItem Header="Timer">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="12" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Beep every (seconds)" FontSize="12" Opacity="0.7" />
+                            <Grid ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <RepeatButton Grid.Column="0" Content="&#x2212;" Width="36" Click="OnIntervalDown" />
+                                <TextBox x:Name="IntervalBox" Grid.Column="1" Text="60"
+                                         InputScope="Number" TextAlignment="Center"
+                                         LostFocus="OnIntervalCommitted" KeyDown="OnIntervalKeyDown"
+                                         PointerPressed="OnTextEntryPointerPressed" GotFocus="OnTextEntryGotFocus" />
+                                <RepeatButton Grid.Column="2" Content="+" Width="36" Click="OnIntervalUp" />
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel>
+                            <TextBlock Text="Background opacity" FontSize="12" Opacity="0.7" />
+                            <Slider x:Name="BackgroundOpacitySlider" Minimum="0" Maximum="100" Value="100"
+                                    ValueChanged="OnBackgroundOpacityChanged" />
+                            <TextBlock Text="Only the panel fades. Countdown and buttons stay solid."
+                                       FontSize="11" Opacity="0.6" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <CheckBox x:Name="AutoStartCheck" Content="Start timer when widget opens"
+                                  Checked="OnAutoStartChanged" Unchecked="OnAutoStartChanged" />
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+            <PivotItem Header="Audio">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="12" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Sound" FontSize="12" Opacity="0.7" />
+                            <Grid ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="SoundBox" Grid.Column="0" HorizontalAlignment="Stretch"
+                                          SelectionChanged="OnSoundChanged" />
+                                <Button Grid.Column="1" Content="Test" Click="OnTestSound" />
+                            </Grid>
+                            <Grid ColumnSpacing="6" Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="ImportSoundButton" Grid.Column="0" Content="Import sound file..."
+                                        HorizontalAlignment="Stretch" Click="OnImportSound" />
+                                <Button x:Name="DeleteSoundButton" Grid.Column="1" Content="Remove" IsEnabled="False"
+                                        Click="OnDeleteSound" />
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel>
+                            <TextBlock Text="Volume" FontSize="12" Opacity="0.7" />
+                            <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" ValueChanged="OnVolumeChanged" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Announcement" FontSize="12" Opacity="0.7" />
+                            <ComboBox x:Name="AnnouncementModeBox" HorizontalAlignment="Stretch"
+                                      SelectionChanged="OnAnnouncementModeChanged" />
+                            <ComboBox x:Name="VoiceBox" HorizontalAlignment="Stretch"
+                                      SelectionChanged="OnVoiceChanged" />
+                            <TextBox x:Name="SpeechTextBox" LostFocus="OnSpeechTextCommitted"
+                                     TextChanged="OnSpeechTextChanged"
+                                     PointerPressed="OnTextEntryPointerPressed" GotFocus="OnTextEntryGotFocus" />
+                            <TextBlock Text="Tokens: {interval}, {count}, {time}" FontSize="11" Opacity="0.6" />
+                            <StackPanel>
+                                <TextBlock Text="Speaking rate" FontSize="12" Opacity="0.7" />
+                                <Slider x:Name="SpeechRateSlider" Minimum="50" Maximum="200" Value="100"
+                                        ValueChanged="OnSpeechRateChanged" />
+                            </StackPanel>
+                            <Button Content="Test announcement" Click="OnTestAnnouncement" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+            <PivotItem Header="AoE4">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="12" Margin="0,12,0,0">
+                        <TextBlock TextWrapping="Wrap"
+                                   Text="Uses the AoE4 World API to detect the start and end of a game and automatically start and stop the interval timer." />
+
+                        <ToggleSwitch x:Name="Aoe4EnabledToggle" Header="Auto-start with AoE4 matches"
+                                      OnContent="On" OffContent="Off" Toggled="OnAoe4EnabledToggled" />
+
+                        <StackPanel>
+                            <TextBlock Text="Player name or Profile ID" FontSize="12" Opacity="0.7" />
+                            <Grid ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="Aoe4PlayerBox" Grid.Column="0"
+                                         PlaceholderText="e.g. Marinelord or 6943917"
+                                         LostFocus="OnAoe4PlayerCommitted"
+                                         PointerPressed="OnTextEntryPointerPressed" GotFocus="OnTextEntryGotFocus" />
+                                <Button x:Name="Aoe4LookupButton" Grid.Column="1" Content="Verify"
+                                        Click="OnAoe4Lookup" />
+                            </Grid>
+                        </StackPanel>
+
+                        <CheckBox x:Name="Aoe4CustomCheck" Content="Include custom games"
+                                  Checked="OnAoe4CustomChanged" Unchecked="OnAoe4CustomChanged" />
+
+                        <StackPanel>
+                            <TextBlock Text="Status" FontSize="12" Opacity="0.7" />
+                            <TextBlock x:Name="Aoe4StatusText" TextWrapping="Wrap" Text="AoE4 auto-start is off." />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+        </Pivot>
+    </Grid>
+</Page>

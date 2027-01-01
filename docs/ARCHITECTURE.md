@@ -10,6 +10,7 @@
                        │  TimerSettings / ISettings │  load/save POCO
                        │  SoundCatalog / SoundInfo  │  the 5 bundled tones
                        │  ISoundPlayer (interface)  │
+                       │  Aoe4MatchWatcher          │  AoE4 World poller
                        └─────────▲───────────▲──────┘
                                  │           │
               ProjectReference   │           │   ProjectReference
@@ -18,8 +19,9 @@
           │  IntervalTimerOverlay   │   │  IntervalTimerWidget       │
           │  WinUI 3, unpackaged    │   │  classic UWP (.NET Native) │
           │                         │   │                            │
-          │  MainWindow (overlay)   │   │  WidgetPage                 │
-          │  JsonSettingsStore      │   │  AppDataSettingsStore      │
+          │  MainWindow (overlay)   │   │  WidgetPage / SettingsPage │
+          │  JsonSettingsStore      │   │  WidgetRuntime (shared)    │
+          │                         │   │  AppDataSettingsStore      │
           │  MediaSoundPlayer       │   │  UwpSoundPlayer            │
           │  H.NotifyIcon (tray)    │   │  Microsoft.Gaming.XboxGameBar
           │  AppInstance (1 inst.)  │   │  App.OnActivated (protocol)│
@@ -73,8 +75,9 @@ Events fire on a thread-pool thread; each front end marshals to its own UI dispa
 
 ## Settings & persistence
 
-`TimerSettings` is a plain object (`IntervalSeconds`, `SoundKey`, `Volume`, `AutoStart`) with
-`Load(ISettingsStore)` / `Save(ISettingsStore)`. The store is per-app:
+`TimerSettings` is a plain object (`IntervalSeconds`, `SoundKey`, `Volume`, `AutoStart`, plus
+optional AoE4 auto-start fields that default off) with `Load(ISettingsStore)` /
+`Save(ISettingsStore)`. The store is per-app:
 
 | App | `ISettingsStore` impl | Backing store |
 | --- | --- | --- |
@@ -115,3 +118,4 @@ through `Windows.Media.Playback.MediaPlayer`:
 - [IntervalTimer.Core.md](IntervalTimer.Core.md)
 - [IntervalTimerOverlay.md](IntervalTimerOverlay.md)
 - [IntervalTimerWidget.md](IntervalTimerWidget.md)
+- [BuildOrderWidget.md](BuildOrderWidget.md)

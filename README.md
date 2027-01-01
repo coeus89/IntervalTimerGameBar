@@ -33,7 +33,7 @@ Package versions are centralized in `Directory.Packages.props`; the SDK is pinne
 **Windows-only.** Every project targets WinUI 3 / UWP; nothing here builds or runs on
 macOS/Linux. **Privacy policy:** [docs/PRIVACY.md](docs/PRIVACY.md). **License:** none committed yet —
 until one is added, treat the code as all-rights-reserved (ask the repo owner before reusing
-it elsewhere).
+it elsewhere). **Support:** [Ko-fi](https://ko-fi.com/tiberiuscn).
 
 ### Fastest path (already have the .NET 10 SDK?)
 
@@ -196,7 +196,7 @@ Then, **in Game Bar**:
 1. Press `Win+G`.
 2. Click the **widget menu** button in the Game Bar toolbar.
 3. Pick **Interval Timer** (click the ⭐ to keep it on the bar).
-4. Set interval / sound / volume, press **Start**.
+4. Open **Settings** (title-bar gear, or the ⚙ button) for interval / sound / volume / AoE4 auto-start, then press **Start**.
 5. **Pin** the widget (pin icon in its title bar) so it keeps beeping after you dismiss Game Bar.
 
 …or **as a normal window**: search **Interval Timer** in the Start menu. Same UI in an
@@ -350,8 +350,8 @@ package-overlay.ps1                build overlay MSIX packages (x64 / ARM64 / x8
 tools/gen_sounds.py                generate Assets/Sounds/*.wav
 tools/gen_icons.py                 generate the icon set + app.ico
 docs/                              architecture documentation + PRIVACY.md
-TODO.md                            planned build-order widget follow-ups
-IntervalTimer.Core/                shared engine, settings, sound catalog, BuildOrders
+TODO.md                            planned interval-timer and build-order follow-ups
+IntervalTimer.Core/                shared engine, settings, sound catalog, AoE4 watcher, BuildOrders
 IntervalTimer.Core.Tests/          xUnit tests
 IntervalTimerOverlay/              WinUI 3 standalone app  (Program.cs = custom Main)
 IntervalTimerWidget/               classic UWP Game Bar widget (nested Directory.*.props opt-out)

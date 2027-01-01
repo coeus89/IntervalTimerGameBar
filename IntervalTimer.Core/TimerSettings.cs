@@ -32,6 +32,12 @@ namespace IntervalTimer.Core
         /// <summary>Game Bar widget: see-through background (show the game behind) vs a solid panel.</summary>
         public bool TransparentBackground { get; set; }
 
+        /// <summary>
+        /// Widget panel opacity, 0 = fully see-through, 1 = the normal solid panel.
+        /// Overlay callers can ignore this and keep using <see cref="TransparentBackground"/>.
+        /// </summary>
+        public double BackgroundOpacity { get; set; } = 1.0;
+
         /// <summary>Sound only (default), speech only, or sound-then-speech on each interval boundary.</summary>
         public AnnouncementMode AnnouncementMode { get; set; } = AnnouncementMode.Sound;
 
@@ -43,6 +49,21 @@ namespace IntervalTimer.Core
 
         /// <summary>Speaking rate multiplier, clamped to [<see cref="MinSpeechRate"/>, <see cref="MaxSpeechRate"/>].</summary>
         public double SpeechRate { get; set; } = DefaultSpeechRate;
+
+        /// <summary>When true, poll AoE4 World and start/stop the timer with the watched player's match.</summary>
+        public bool Aoe4AutoStart { get; set; }
+
+        /// <summary>Player name or numeric Profile ID as entered by the user.</summary>
+        public string Aoe4PlayerQuery { get; set; } = string.Empty;
+
+        /// <summary>Resolved AoE4 World Profile ID. 0 means unresolved.</summary>
+        public long Aoe4ProfileId { get; set; }
+
+        /// <summary>Display name returned by the last successful player lookup.</summary>
+        public string Aoe4PlayerName { get; set; } = string.Empty;
+
+        /// <summary>When true, custom lobbies also start/stop the timer (<c>include_custom=true</c>).</summary>
+        public bool Aoe4IncludeCustomGames { get; set; }
 
         /// <summary>
         /// Resolves <see cref="SoundKey"/> against the built-in catalog only. A custom (imported)
@@ -65,10 +86,23 @@ namespace IntervalTimer.Core
             if (store.TryGet("Volume", out v)) s.Volume = ToDouble(v, s.Volume);
             if (store.TryGet("AutoStart", out v)) s.AutoStart = ToBool(v, s.AutoStart);
             if (store.TryGet("TransparentBackground", out v)) s.TransparentBackground = ToBool(v, s.TransparentBackground);
+            object opacityValue;
+            var hasOpacity = store.TryGet("BackgroundOpacity", out opacityValue);
+            if (hasOpacity) s.BackgroundOpacity = ToDouble(opacityValue, s.BackgroundOpacity);
             if (store.TryGet("AnnouncementMode", out v)) s.AnnouncementMode = ToMode(v as string, s.AnnouncementMode);
             if (store.TryGet("SpeechText", out v) && v is string) s.SpeechText = (string)v;
             if (store.TryGet("VoiceId", out v) && v is string) s.VoiceId = (string)v;
             if (store.TryGet("SpeechRate", out v)) s.SpeechRate = ToDouble(v, s.SpeechRate);
+            if (store.TryGet("Aoe4AutoStart", out v)) s.Aoe4AutoStart = ToBool(v, s.Aoe4AutoStart);
+            if (store.TryGet("Aoe4PlayerQuery", out v) && v is string) s.Aoe4PlayerQuery = (string)v;
+            if (store.TryGet("Aoe4ProfileId", out v)) s.Aoe4ProfileId = ToLong(v, s.Aoe4ProfileId);
+            if (store.TryGet("Aoe4PlayerName", out v) && v is string) s.Aoe4PlayerName = (string)v;
+            if (store.TryGet("Aoe4IncludeCustomGames", out v)) s.Aoe4IncludeCustomGames = ToBool(v, s.Aoe4IncludeCustomGames);
+
+            // Older saves only had the on/off flag. Keep a previously transparent panel fully
+            // see-through until the user moves the new opacity slider.
+            if (!hasOpacity)
+                s.BackgroundOpacity = s.TransparentBackground ? 0.0 : 1.0;
 
             s.Normalize();
             return s;
@@ -83,10 +117,16 @@ namespace IntervalTimer.Core
             store.Set("Volume", Volume);
             store.Set("AutoStart", AutoStart);
             store.Set("TransparentBackground", TransparentBackground);
+            store.Set("BackgroundOpacity", BackgroundOpacity);
             store.Set("AnnouncementMode", AnnouncementMode.ToString());
             store.Set("SpeechText", SpeechText);
             store.Set("VoiceId", VoiceId ?? string.Empty);
             store.Set("SpeechRate", SpeechRate);
+            store.Set("Aoe4AutoStart", Aoe4AutoStart);
+            store.Set("Aoe4PlayerQuery", Aoe4PlayerQuery ?? string.Empty);
+            store.Set("Aoe4ProfileId", Aoe4ProfileId);
+            store.Set("Aoe4PlayerName", Aoe4PlayerName ?? string.Empty);
+            store.Set("Aoe4IncludeCustomGames", Aoe4IncludeCustomGames);
         }
 
         public void Normalize()
@@ -96,6 +136,8 @@ namespace IntervalTimer.Core
             if (IntervalSeconds > max) IntervalSeconds = max;
             if (Volume < 0) Volume = 0;
             if (Volume > 1) Volume = 1;
+            if (BackgroundOpacity < 0) BackgroundOpacity = 0;
+            if (BackgroundOpacity > 1) BackgroundOpacity = 1;
 
             // A custom (imported) key can't be validated here — it depends on which files
             // currently exist, which only the app layer knows. Leave it as-is; SoundCatalog.Resolve
@@ -108,6 +150,9 @@ namespace IntervalTimer.Core
             if (SpeechRate < MinSpeechRate) SpeechRate = MinSpeechRate;
             if (SpeechRate > MaxSpeechRate) SpeechRate = MaxSpeechRate;
             if (VoiceId == null) VoiceId = string.Empty;
+            if (Aoe4PlayerQuery == null) Aoe4PlayerQuery = string.Empty;
+            if (Aoe4PlayerName == null) Aoe4PlayerName = string.Empty;
+            if (Aoe4ProfileId < 0) Aoe4ProfileId = 0;
         }
 
         // Values may arrive as a boxed primitive (ApplicationData) or a string (JSON, INI).
@@ -115,6 +160,11 @@ namespace IntervalTimer.Core
         private static int ToInt(object v, int fallback)
         {
             try { return Convert.ToInt32(v, CultureInfo.InvariantCulture); } catch { return fallback; }
+        }
+
+        private static long ToLong(object v, long fallback)
+        {
+            try { return Convert.ToInt64(v, CultureInfo.InvariantCulture); } catch { return fallback; }
         }
 
         private static double ToDouble(object v, double fallback)

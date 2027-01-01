@@ -12,12 +12,23 @@ namespace IntervalTimerWidget
 {
     sealed partial class App : Application
     {
+        public const string WidgetExtensionId = "IntervalTimerWidget";
+        public const string SettingsExtensionId = "IntervalTimerWidgetSettings";
+
         private XboxGameBarWidget _widget;
+        private XboxGameBarWidget _settingsWidget;
 
         public App()
         {
             this.InitializeComponent();
             this.Suspending += OnSuspending;
+            this.UnhandledException += OnUnhandledException;
+        }
+
+        private void OnUnhandledException(object sender, Windows.UI.Xaml.UnhandledExceptionEventArgs e)
+        {
+            WidgetErrorLog.Write("UnhandledException", e.Exception);
+            e.Handled = true;
         }
 
         protected override void OnActivated(IActivatedEventArgs args)
@@ -38,17 +49,35 @@ namespace IntervalTimerWidget
 
             if (widgetArgs.IsLaunchActivation)
             {
-                var rootFrame = new Frame();
-                rootFrame.NavigationFailed += OnNavigationFailed;
-                Window.Current.Content = rootFrame;
+                try
+                {
+                    var rootFrame = new Frame();
+                    rootFrame.NavigationFailed += OnNavigationFailed;
+                    Window.Current.Content = rootFrame;
 
-                // Bootstraps the connection with Game Bar; must live for the process lifetime.
-                _widget = new XboxGameBarWidget(widgetArgs, Window.Current.CoreWindow, rootFrame);
+                    if (string.Equals(widgetArgs.AppExtensionId, SettingsExtensionId, StringComparison.Ordinal))
+                    {
+                        _settingsWidget = new XboxGameBarWidget(widgetArgs, Window.Current.CoreWindow, rootFrame);
+                        rootFrame.Navigate(typeof(SettingsPage), _settingsWidget);
+                        Window.Current.Closed += OnSettingsWindowClosed;
+                    }
+                    else
+                    {
+                        // Game Bar can composite a transparent widget window; keep the frame from
+                        // painting an opaque theme fill over the game.
+                        rootFrame.Background = new Windows.UI.Xaml.Media.SolidColorBrush(Windows.UI.Colors.Transparent);
+                        // Bootstraps the connection with Game Bar; must live for the process lifetime.
+                        _widget = new XboxGameBarWidget(widgetArgs, Window.Current.CoreWindow, rootFrame);
+                        rootFrame.Navigate(typeof(WidgetPage), _widget);
+                        Window.Current.Closed += OnWidgetWindowClosed;
+                    }
 
-                rootFrame.Navigate(typeof(WidgetPage), _widget);
-
-                Window.Current.Closed += OnWidgetWindowClosed;
-                Window.Current.Activate();
+                    Window.Current.Activate();
+                }
+                catch (Exception ex)
+                {
+                    WidgetErrorLog.Write("OnActivated", ex);
+                }
             }
             // else: a repeat activation for an already-running widget — nothing to do here.
         }
@@ -57,6 +86,12 @@ namespace IntervalTimerWidget
         {
             _widget = null;
             Window.Current.Closed -= OnWidgetWindowClosed;
+        }
+
+        private void OnSettingsWindowClosed(object sender, Windows.UI.Core.CoreWindowEventArgs e)
+        {
+            _settingsWidget = null;
+            Window.Current.Closed -= OnSettingsWindowClosed;
         }
 
         /// <summary>
@@ -74,6 +109,7 @@ namespace IntervalTimerWidget
             }
             if (!e.PrelaunchActivated)
             {
+                rootFrame.Background = new Windows.UI.Xaml.Media.SolidColorBrush(Windows.UI.Colors.Transparent);
                 if (rootFrame.Content == null)
                     rootFrame.Navigate(typeof(WidgetPage), null);
 
@@ -90,13 +126,16 @@ namespace IntervalTimerWidget
 
         private void OnNavigationFailed(object sender, NavigationFailedEventArgs e)
         {
-            throw new Exception("Failed to load Page " + e.SourcePageType.FullName, e.Exception);
+            WidgetErrorLog.Write("NavigationFailed:" + e.SourcePageType.FullName, e.Exception);
+            e.Handled = true;
         }
 
         private void OnSuspending(object sender, SuspendingEventArgs e)
         {
             var deferral = e.SuspendingOperation.GetDeferral();
+            try { WidgetRuntime.Current.PersistRunState(); } catch { /* best-effort */ }
             _widget = null;
+            _settingsWidget = null;
             deferral.Complete();
         }
     }
