@@ -16,10 +16,16 @@ namespace IntervalTimer.Core.Tests
             Assert.Equal(TimerSettings.DefaultVolume, s.Volume);
             Assert.False(s.AutoStart);
             Assert.False(s.TransparentBackground);
+            Assert.Equal(1.0, s.BackgroundOpacity);
             Assert.Equal(AnnouncementMode.Sound, s.AnnouncementMode);
             Assert.Equal(AnnouncementFormatter.DefaultTemplate, s.SpeechText);
             Assert.Equal(string.Empty, s.VoiceId);
             Assert.Equal(TimerSettings.DefaultSpeechRate, s.SpeechRate);
+            Assert.False(s.Aoe4AutoStart);
+            Assert.Equal(string.Empty, s.Aoe4PlayerQuery);
+            Assert.Equal(0L, s.Aoe4ProfileId);
+            Assert.Equal(string.Empty, s.Aoe4PlayerName);
+            Assert.False(s.Aoe4IncludeCustomGames);
         }
 
         [Fact]
@@ -33,10 +39,16 @@ namespace IntervalTimer.Core.Tests
                 Volume = 0.33,
                 AutoStart = true,
                 TransparentBackground = true,
+                BackgroundOpacity = 0.35,
                 AnnouncementMode = AnnouncementMode.SoundThenSpeech,
                 SpeechText = "{count}: {interval} elapsed, it's {time}",
                 VoiceId = "Microsoft David Desktop",
                 SpeechRate = 1.25,
+                Aoe4AutoStart = true,
+                Aoe4PlayerQuery = "Marinelord",
+                Aoe4ProfileId = 6943917,
+                Aoe4PlayerName = "Marinelord",
+                Aoe4IncludeCustomGames = true,
             };
 
             original.Save(store);
@@ -47,10 +59,66 @@ namespace IntervalTimer.Core.Tests
             Assert.Equal(0.33, loaded.Volume, 3);
             Assert.True(loaded.AutoStart);
             Assert.True(loaded.TransparentBackground);
+            Assert.Equal(0.35, loaded.BackgroundOpacity, 3);
             Assert.Equal(AnnouncementMode.SoundThenSpeech, loaded.AnnouncementMode);
             Assert.Equal("{count}: {interval} elapsed, it's {time}", loaded.SpeechText);
             Assert.Equal("Microsoft David Desktop", loaded.VoiceId);
             Assert.Equal(1.25, loaded.SpeechRate, 3);
+            Assert.True(loaded.Aoe4AutoStart);
+            Assert.Equal("Marinelord", loaded.Aoe4PlayerQuery);
+            Assert.Equal(6943917L, loaded.Aoe4ProfileId);
+            Assert.Equal("Marinelord", loaded.Aoe4PlayerName);
+            Assert.True(loaded.Aoe4IncludeCustomGames);
+        }
+
+        [Fact]
+        public void Legacy_transparent_flag_maps_to_zero_background_opacity()
+        {
+            var s = TimerSettings.Load(new DictionarySettingsStore(("TransparentBackground", true)));
+            Assert.True(s.TransparentBackground);
+            Assert.Equal(0.0, s.BackgroundOpacity);
+        }
+
+        [Fact]
+        public void Legacy_opaque_flag_maps_to_full_background_opacity()
+        {
+            var s = TimerSettings.Load(new DictionarySettingsStore(("TransparentBackground", false)));
+            Assert.False(s.TransparentBackground);
+            Assert.Equal(1.0, s.BackgroundOpacity);
+        }
+
+        [Theory]
+        [InlineData(-0.2, 0.0)]
+        [InlineData(1.4, 1.0)]
+        [InlineData(0.4, 0.4)]
+        public void Normalize_clamps_background_opacity(double input, double expected)
+        {
+            var s = new TimerSettings { BackgroundOpacity = input };
+            s.Normalize();
+            Assert.Equal(expected, s.BackgroundOpacity);
+        }
+
+        [Fact]
+        public void Missing_aoe4_keys_keep_safe_defaults_for_existing_callers()
+        {
+            var s = TimerSettings.Load(new DictionarySettingsStore(
+                ("IntervalSeconds", 30),
+                ("SoundKey", "bell")));
+
+            Assert.Equal(30, s.IntervalSeconds);
+            Assert.False(s.Aoe4AutoStart);
+            Assert.Equal(0L, s.Aoe4ProfileId);
+            Assert.False(s.Aoe4IncludeCustomGames);
+        }
+
+        [Fact]
+        public void Normalize_clears_negative_aoe4_profile_id()
+        {
+            var s = new TimerSettings { Aoe4ProfileId = -5, Aoe4PlayerQuery = null, Aoe4PlayerName = null };
+            s.Normalize();
+            Assert.Equal(0L, s.Aoe4ProfileId);
+            Assert.Equal(string.Empty, s.Aoe4PlayerQuery);
+            Assert.Equal(string.Empty, s.Aoe4PlayerName);
         }
 
         [Fact]

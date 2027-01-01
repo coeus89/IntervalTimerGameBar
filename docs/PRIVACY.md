@@ -22,7 +22,7 @@ Both apps save your preferences so they're remembered between launches:
 | --- | --- | --- |
 | Overlay | interval length, selected sound, volume, auto-start flag, transparent-background flag, window position, announcement mode, spoken-phrase template, voice choice, speaking rate, whether the timer was running | `%LOCALAPPDATA%\IntervalTimerOverlay\settings.json` (plain JSON, on your machine only) |
 | Overlay (optional) | any audio file you choose to import as a custom sound | `%LOCALAPPDATA%\IntervalTimerOverlay\Sounds` (on your machine only) |
-| Widget | interval length, selected sound, volume, auto-start flag, announcement mode, spoken-phrase template, voice choice, speaking rate, whether the timer was running | `settings.json` in the widget's local app data (isolated to the widget's own package, on your machine only) |
+| Widget | interval length, selected sound, volume, auto-start flag, announcement mode, spoken-phrase template, voice choice, speaking rate, whether the timer was running, AoE4 auto-start flag, AoE4 player name / Profile ID, include-custom-games flag | `settings.json` in the widget's local app data (isolated to the widget's own package, on your machine only) |
 | Widget (optional) | any audio file you choose to import as a custom sound | Windows' per-app local storage (`LocalFolder\Sounds`, isolated to the widget's own package) |
 
 None of these fields identify you personally — they're timer configuration (and, if you import
@@ -45,27 +45,34 @@ service involved.
 
 ## Network access
 
-Neither app makes network requests. There is no telemetry, no analytics, no crash reporting,
-no update checker, no ads, and no sign-in of any kind.
+The standalone overlay makes no network requests.
 
-The widget's app manifest declares the `internetClient` Windows capability (a default left
-over from the Game Bar widget project template), but no code path in the app actually uses
-it — no network call exists anywhere in the codebase. This capability may be removed in a
-future update.
+The Game Bar widget can optionally contact the public **AoE4 World API**
+(`https://aoe4world.com/api`) when you turn on AoE4 auto-start. It sends the player name or
+Profile ID you enter so it can resolve the player and poll that player's last game
+(`ongoing` true/false). Requests include a descriptive `User-Agent` identifying this app.
+No account sign-in is used. The widget does not send timer settings, imported sounds, or
+speech text to AoE4 World.
+
+There is no telemetry, no analytics, no crash reporting, no update checker, and no ads.
+
+The widget's app manifest declares the `internetClient` Windows capability so those optional
+AoE4 World lookups can run.
 
 ## Third-party services and SDKs
 
 Neither app uses any third-party analytics, advertising, or backend service. Dependencies are
 limited to Microsoft's own platform libraries (Windows App SDK / WinUI, the classic UWP
 framework, and `H.NotifyIcon.WinUI`, a UI-only system-tray-icon control with no network or
-telemetry code of its own).
+telemetry code of its own). The widget's optional AoE4 auto-start talks to the public AoE4
+World API described above.
 
 ## Permissions
 
 - **Overlay:** none beyond running as a normal desktop app.
-- **Widget:** `internetClient` (declared, unused — see above) and standard Game Bar widget
-  hosting permissions required by the `Microsoft.Gaming.XboxGameBar` SDK to appear in the
-  `Win+G` overlay.
+- **Widget:** `internetClient` (used only when AoE4 auto-start is enabled) and standard Game
+  Bar widget hosting permissions required by the `Microsoft.Gaming.XboxGameBar` SDK to appear
+  in the `Win+G` overlay.
 
 ## Children's privacy
 

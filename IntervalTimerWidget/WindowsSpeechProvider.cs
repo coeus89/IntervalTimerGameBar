@@ -20,10 +20,22 @@ namespace IntervalTimerWidget
     {
         private readonly SpeechSynthesizer _synth = new SpeechSynthesizer();
 
-        public IReadOnlyList<VoiceOption> Voices { get; } =
-            SpeechSynthesizer.AllVoices
-                .Select(v => new VoiceOption(v.Id, v.DisplayName + " (" + v.Language + ")"))
-                .ToList();
+        public IReadOnlyList<VoiceOption> Voices { get; }
+
+        public WindowsSpeechProvider()
+        {
+            try
+            {
+                Voices = SpeechSynthesizer.AllVoices
+                    .Select(v => new VoiceOption(v.Id, v.DisplayName + " (" + v.Language + ")"))
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                WidgetErrorLog.Write("SpeechVoices", ex);
+                Voices = new VoiceOption[0];
+            }
+        }
 
         public async Task<SpeechAudio> SynthesizeAsync(string text, string voiceId, double rate)
         {
