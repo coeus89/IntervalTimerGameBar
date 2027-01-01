@@ -9,8 +9,11 @@ timing engine:
 - **`IntervalTimerWidget`** — a real Xbox Game Bar widget (classic UWP). Lives in the `Win+G`
   overlay; **pin it** to keep it beeping once the overlay is dismissed. Also launches from the
   Start menu as an ordinary window.
+- **`BuildOrderWidget`** — a starter Xbox Game Bar widget that shows an AoE4 build order and
+  speaks each step. See [docs/BuildOrderWidget.md](docs/BuildOrderWidget.md).
 
-Both are driven by **`IntervalTimer.Core`**, a small drift‑free scheduler.
+The timer apps are driven by **`IntervalTimer.Core`**, a small drift‑free scheduler. The
+build-order overlay adds platform-independent logic under `IntervalTimer.Core/BuildOrders`.
 
 | Project | Type | Solution | Build with | Docs |
 | --- | --- | --- | --- | --- |
@@ -18,6 +21,7 @@ Both are driven by **`IntervalTimer.Core`**, a small drift‑free scheduler.
 | `IntervalTimerOverlay` | WinUI 3, **.NET 10**, unpackaged | `IntervalTimerWinUI.sln` | `run-overlay.ps1` / VS 2026 / `dotnet` | [docs/IntervalTimerOverlay.md](docs/IntervalTimerOverlay.md) |
 | `IntervalTimer.Core.Tests` | xUnit, **net10.0** | `IntervalTimerWinUI.sln` | `dotnet test` | — |
 | `IntervalTimerWidget` | Classic UWP (.NET Native) | `IntervalTimerWidget.sln` | **VS 2022** / `build-widget.ps1` | [docs/IntervalTimerWidget.md](docs/IntervalTimerWidget.md) |
+| `BuildOrderWidget` | Classic UWP (.NET Native) | `IntervalTimerWidget.sln` | **VS 2022** / `build-build-order-widget.ps1` | [docs/BuildOrderWidget.md](docs/BuildOrderWidget.md) |
 
 **System overview:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
 **Everything at once:** `.\build.ps1`
@@ -139,6 +143,7 @@ Platform development* workload), or drive it from the command line:
 .\build-widget.ps1                                  # Restore + Build, Debug|x64
 .\build-widget.ps1 -Rebuild                          # clean first
 .\build-widget.ps1 -Configuration Release -Platform ARM64
+.\build-build-order-widget.ps1                       # AoE4 build-order Game Bar widget
 ```
 
 Output: `IntervalTimerWidget\bin\x64\Debug\IntervalTimerWidget.exe`, a loose AppX layout at
@@ -332,20 +337,23 @@ Pages page. A local file path won't work there.
 
 ```
 IntervalTimerWinUI.sln             Core + Overlay + Tests   (dotnet / VS 2026)
-IntervalTimerWidget.sln            Core + Widget            (VS 2022 only)
+IntervalTimerWidget.sln            Interval Timer widget + BuildOrderWidget (VS 2022 only)
 global.json                        pins the .NET SDK
 Directory.Build.props              shared props for the SDK-style projects
 Directory.Packages.props           central NuGet versions
 build.ps1                          build the solution + tests + widget
 build-widget.ps1                   build/deploy just the Game Bar widget
+build-build-order-widget.ps1       build/deploy the AoE4 build-order Game Bar widget
 run-overlay.ps1                    build + run the overlay exe
 install-overlay.ps1                install the overlay as a Start-menu app
 package-overlay.ps1                build overlay MSIX packages (x64 / ARM64 / x86)
 tools/gen_sounds.py                generate Assets/Sounds/*.wav
 tools/gen_icons.py                 generate the icon set + app.ico
 docs/                              architecture documentation + PRIVACY.md
-IntervalTimer.Core/                shared engine, settings, sound catalog, AoE4 watcher
+TODO.md                            planned interval-timer and build-order follow-ups
+IntervalTimer.Core/                shared engine, settings, sound catalog, AoE4 watcher, BuildOrders
 IntervalTimer.Core.Tests/          xUnit tests
 IntervalTimerOverlay/              WinUI 3 standalone app  (Program.cs = custom Main)
 IntervalTimerWidget/               classic UWP Game Bar widget (nested Directory.*.props opt-out)
+BuildOrderWidget/                  classic UWP AoE4 build-order Game Bar widget
 ```

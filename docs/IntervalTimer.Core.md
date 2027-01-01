@@ -1,7 +1,8 @@
 # IntervalTimer.Core — architecture
 
-The shared library. No UI — the timing engine, the settings model, the sound catalog, and
-the optional AoE4 World match watcher. Referenced by both front ends and by the test project.
+The shared library. No UI — the timing engine, the settings model, the sound catalog,
+the optional AoE4 World match watcher, and the additive BuildOrders types used by
+`BuildOrderWidget`. Referenced by both front ends and by the test project.
 
 - **TFM:** `netstandard2.0`, `LangVersion` 7.3, nullable disabled.
 - **Why `netstandard2.0`:** it's the only target that classic-UWP / .NET Native (C# 7.3) and
@@ -22,6 +23,12 @@ the optional AoE4 World match watcher. Referenced by both front ends and by the 
 | `Aoe4WorldClient.cs` | HttpClient wrapper with a descriptive User-Agent |
 | `Aoe4WorldJson.cs` / `JsonLite.cs` | dependency-free JSON parsing for API payloads |
 | `Aoe4PlayerResolver.cs` | name or Profile ID → AoE4 World identity |
+| `BuildOrders/` | AoE4 overlay JSON parser, aoe4guides loader, timer, narrator |
+
+## `BuildOrders`
+
+Additive `netstandard2.0` / C# 7.3 types used by `BuildOrderWidget`. Existing timer apps do
+not call them. See [BuildOrderWidget.md](BuildOrderWidget.md).
 
 ## `IntervalTimerEngine`
 
@@ -164,6 +171,8 @@ Tests cover the engine, settings, sound catalog, JSON helpers, and the AoE4 watc
 - **`Aoe4MatchWatcherTests.cs`** — idle → ongoing → ended, game_id changes, custom-game
   filtering, transient errors, missing profiles, manual start/stop override.
 - **`Aoe4PlayerResolverTests.cs`** — numeric Profile ID vs name search, exact-name preference.
+- **`BuildOrders/`** — overlay JSON parsing, aoe4guides ID/URL loading and cache, timer/manual
+  grouping, narration planning, and build-order settings round-trips.
 
 `DictionarySettingsStore` (test project) is the in-memory `ISettingsStore` used by the
 settings tests.
